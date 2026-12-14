@@ -1,0 +1,16 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "How much has Ithaca warmed?",
+    "section": "",
+    "text": "Ithaca is known for gray skies, gorges, and long winters. But is the winter we talk about the same winter people experienced a century ago? Scroll down to find out, one chart at a time.\nBuilt with R, ggplot2, and Quarto + Closeread. Data: NOAA daily weather observations from the Cornell University weather station."
+  },
+  {
+    "objectID": "index.html#what-this-does-and-doesnt-tell-us",
+    "href": "index.html#what-this-does-and-doesnt-tell-us",
+    "title": "How much has Ithaca warmed?",
+    "section": "What this does and doesn’t tell us",
+    "text": "What this does and doesn’t tell us\n\nOne station. This is a single weather station on the Cornell campus, not all of Ithaca or the Finger Lakes. Station moves, instrument changes, and campus growth (the “urban heat island” effect) can all influence the trend.\nMissing days. Years or winters with too many missing observations were excluded.\nSimple trend. The straight-line trend is a summary, not a forecast.\nDaily mean is approximate. I use (high + low) / 2, not hourly averages.\n\nCode and data: see the project repository linked from the report."
+  }
+]

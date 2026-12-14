@@ -1,0 +1,225 @@
+---
+title: "How much has Ithaca warmed?"
+subtitle: "A scrollytelling look at more than a century of daily weather on the Cornell campus"
+author: "YOUR NAME"
+format:
+  closeread-html:
+    code-tools: false
+    cr-style:
+      narrative-background-color-overlay: "#ffffffee"
+      narrative-text-color-overlay: "#111827"
+      narrative-border-radius: 8px
+      section-background-color: "#ffffff"
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+source("R/theme.R")
+source("R/prep.R")
+```
+
+Ithaca is known for gray skies, gorges, and long winters. But is the winter we
+talk about the same winter people experienced a century ago? Scroll down to
+find out, one chart at a time.
+
+*Built with R, ggplot2, and Quarto + Closeread. Data: NOAA daily weather
+observations from the Cornell University weather station.*
+
+:::{.cr-section}
+
+Every dot in this chart is one year at the Cornell station: its average daily
+temperature, from `r first_year` to `r last_year`. Years with large gaps in the
+record are left out. @cr-annual
+
+Year to year, the line bounces around a lot. A cold year can follow a warm one.
+That noise is why one hot summer, or one brutal winter, can't tell us
+much about climate. @cr-annual
+
+Add a trend line and the pattern is clearer. Ithaca's average temperature has
+risen by about **`r round(slope_decade, 2)` °C per decade** across the record. @cr-trend
+
+Compare the first 30 years of the record with the most recent 30: the
+average is about **`r round(recent_mean - early_mean, 1)` °C** different. @cr-trend
+
+:::{#cr-annual}
+```{r}
+#| label: fig-annual
+#| fig-alt: "Scatter plot of Ithaca's annual mean temperature in degrees Celsius for each year, from the start of the record to the most recent year. Values vary from year to year but cluster around 8 degrees Celsius."
+#| fig-width: 8
+#| fig-height: 5.5
+ggplot(annual, aes(year, mean_temp)) +
+  geom_point(color = col_grey, size = 2.2) +
+  labs(
+    title = "Ithaca's average temperature, year by year",
+    subtitle = "Annual mean of daily (high + low) / 2",
+    x = NULL, y = "Mean temperature (°C)", caption = caption_noaa
+  )
+```
+:::
+
+:::{#cr-trend}
+```{r}
+#| label: fig-trend
+#| fig-alt: "The same scatter plot of annual mean temperature, now with an upward-sloping orange trend line showing that Ithaca has warmed over time."
+#| fig-width: 8
+#| fig-height: 5.5
+ggplot(annual, aes(year, mean_temp)) +
+  geom_point(color = "grey60", size = 2.2) +
+  geom_smooth(method = "lm", color = col_warm, fill = col_warm, alpha = 0.15, linewidth = 1.3) +
+  annotate("text", x = first_year + 3, y = max(annual$mean_temp) - 0.1,
+           label = paste0("+", round(slope_decade, 2), " °C per decade"),
+           hjust = 0, fontface = "bold", color = col_warm, size = 5) +
+  labs(
+    title = "The trend is up",
+    subtitle = "Linear trend with 95% confidence band",
+    x = NULL, y = "Mean temperature (°C)", caption = caption_noaa
+  )
+```
+:::
+
+:::
+
+:::{.cr-section}
+
+Another way to see it: a "warming stripes" chart. Each vertical stripe is one
+year. Blue years were cooler than the long-run average, orange years were warmer.
+No axes, no numbers, just color. @cr-stripes
+
+Notice how the stripes drift from mostly blue on the left to mostly orange on
+the right. The warmest year on record here is **`r warmest_year`**. @cr-stripes
+
+:::{#cr-stripes}
+```{r}
+#| label: fig-stripes
+#| fig-alt: "Warming stripes: a row of vertical bars, one per year, colored from blue for cooler-than-average years on the left side of the record to orange for warmer-than-average years on the right side."
+#| fig-width: 8
+#| fig-height: 4
+ggplot(annual, aes(x = year, y = 1, fill = mean_temp - mean(mean_temp))) +
+  geom_tile(width = 1) +
+  scale_fill_gradient2(
+    low = col_cold, mid = "#f9fafb", high = col_warm, midpoint = 0,
+    name = "Difference from\nlong-run mean (°C)"
+  ) +
+  scale_x_continuous(expand = c(0, 0)) +
+  scale_y_continuous(expand = c(0, 0)) +
+  labs(
+    title = "Warming stripes, Ithaca",
+    subtitle = paste0(first_year, "–", last_year),
+    x = NULL, y = NULL, caption = caption_noaa
+  ) +
+  theme(axis.text.y = element_blank(), panel.grid = element_blank())
+```
+:::
+
+:::
+
+:::{.cr-section}
+
+What about winter specifically? Here, each point is the average temperature for
+one December-to-February winter. @cr-winter
+
+Winters have warmed by roughly **`r round(winter_slope_decade, 2)` °C per decade**,
+compared with `r round(slope_decade, 2)` °C per decade for the whole year. @cr-winter
+
+:::{#cr-winter}
+```{r}
+#| label: fig-winter
+#| fig-alt: "Line and point chart of the average December-to-February temperature in Ithaca for each winter. Winters are cold and variable, with a trend line showing them getting warmer over time."
+#| fig-width: 8
+#| fig-height: 5.5
+ggplot(winter, aes(winter_year, mean_temp)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey50") +
+  geom_line(color = "grey70") +
+  geom_point(color = col_cold, size = 2) +
+  geom_smooth(method = "lm", se = FALSE, color = col_warm, linewidth = 1.3) +
+  annotate("text", x = min(winter$winter_year) + 1, y = 0.3,
+           label = "Freezing (0 °C)", hjust = 0, color = "grey40") +
+  labs(
+    title = "Winters in Ithaca are warming",
+    subtitle = "Mean temperature, December–February",
+    x = "Winter (labelled by the year it ends)", y = "Mean temperature (°C)",
+    caption = caption_noaa
+  )
+```
+:::
+
+:::
+
+:::{.cr-section}
+
+Averages hide what we actually feel. Let's count days instead. First,
+**freezing nights**: nights where the low dropped below 0 °C. @cr-extremes
+
+Then **hot days**: afternoons of 30 °C (86 °F) or higher. Watch the two panels
+move in opposite directions. @cr-extremes
+
+:::{#cr-extremes}
+```{r}
+#| label: fig-extremes
+#| fig-alt: "Two stacked line charts. The top panel shows the number of freezing nights per year in Ithaca trending downward over time. The bottom panel shows the number of hot days per year trending upward."
+#| fig-width: 8
+#| fig-height: 6.5
+ggplot(extremes, aes(year, days, color = type)) +
+  geom_line(alpha = 0.35) +
+  geom_smooth(se = FALSE, method = "loess", span = 0.4, linewidth = 1.4) +
+  scale_color_manual(values = c(col_cold, col_warm), guide = "none") +
+  facet_wrap(~ type, ncol = 1, scales = "free_y") +
+  labs(
+    title = "Fewer freezing nights, more hot days",
+    subtitle = "Days per year; thick line is a smoothed trend",
+    x = NULL, y = "Days per year", caption = caption_noaa
+  ) +
+  theme(strip.text = element_text(face = "bold", hjust = 0, size = 12))
+```
+:::
+
+:::
+
+:::{.cr-section}
+
+Finally, every month of every year in one picture. Each cell compares that month's
+temperature to its 1961–1990 average. Orange is warmer than that baseline;
+blue is colder. @cr-heat
+
+The most recent decades are dominated by orange cells, in every season. @cr-heat
+
+:::{#cr-heat}
+```{r}
+#| label: fig-heat
+#| fig-alt: "Heatmap with years on the horizontal axis and months on the vertical axis. Each cell is colored by how far that month's temperature is from the 1961 to 1990 average for that month, blue for colder and orange for warmer. Recent years show mostly orange cells."
+#| fig-width: 8
+#| fig-height: 5.5
+ggplot(monthly, aes(year, factor(month, levels = 12:1, labels = month.abb[12:1]),
+                    fill = anomaly)) +
+  geom_tile() +
+  scale_fill_gradient2(
+    low = col_cold, mid = "#f9fafb", high = col_warm, midpoint = 0,
+    limits = c(-8, 8), oob = scales::squish,
+    name = "Anomaly (°C)"
+  ) +
+  scale_x_continuous(expand = c(0, 0)) +
+  labs(
+    title = "Every month, every year",
+    subtitle = "Difference from 1961–1990 average for that month",
+    x = NULL, y = NULL, caption = caption_noaa
+  ) +
+  theme(panel.grid = element_blank())
+```
+:::
+
+:::
+
+## What this does and doesn't tell us
+
+- **One station.** This is a single weather station on the Cornell campus, not all of
+  Ithaca or the Finger Lakes. Station moves, instrument changes, and campus growth
+  (the "urban heat island" effect) can all influence the trend.
+- **Missing days.** Years or winters with too many missing observations were excluded.
+- **Simple trend.** The straight-line trend is a summary, not a forecast.
+- **Daily mean is approximate.** I use (high + low) / 2, not hourly averages.
+
+*Code and data: see the project repository linked from the report.*
