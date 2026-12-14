@@ -1,7 +1,7 @@
 ---
 title: "How much has Ithaca warmed?"
 subtitle: "A scrollytelling look at more than a century of daily weather on the Cornell campus"
-author: "YOUR NAME"
+author: "Mira Yengera"
 format:
   closeread-html:
     code-tools: false
